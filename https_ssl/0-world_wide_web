@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Displays the record type and destination of subdomains for a given domain
+
+show_record() {
+	local domain="$1"
+	local sub="$2"
+	local answer
+	answer=$(dig "$sub.$domain" | grep -A1 'ANSWER SECTION:' | tail -1)
+	echo "The subdomain $sub is a $(echo "$answer" | awk '{print $4}') record and points to $(echo "$answer" | awk '{print $5}')"
+}
+
+if [ -z "$2" ]; then
+	for sub in www lb-01 web-01 web-02; do
+		show_record "$1" "$sub"
+	done
+else
+	show_record "$1" "$2"
+fi
+
