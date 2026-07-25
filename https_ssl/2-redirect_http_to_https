@@ -1,0 +1,31 @@
+global
+	log /dev/log	local0
+	log /dev/log	local1 notice
+	chroot /var/lib/haproxy
+	stats socket /run/haproxy/admin.sock mode 660 level admin
+	stats timeout 30s
+	user haproxy
+	group haproxy
+	daemon
+	h1-case-adjust x-served-by X-Served-By
+
+defaults
+	log	global
+	mode	http
+	option	httplog
+	option	dontlognull
+	option	h1-case-adjust-bogus-client
+	timeout connect 5000
+	timeout client  50000
+	timeout server  50000
+
+frontend http_front
+	bind *:80
+        bind *:443 ssl crt /etc/haproxy/certs/www.akotet.tech.pem
+        redirect scheme https code 301 if !{ ssl_fc }
+	default_backend http_back
+
+backend http_back
+	balance roundrobin
+	server 7154-web-01 184.72.105.193:80 check
+	server 7154-web-02 52.23.236.50:80 check
